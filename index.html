@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026: Путь к целям</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Основные цвета для тёмной темы */
+            --primary-color: #121212;
+            --secondary-color: #1e1e1e;
+            --accent-color: #4a6fa5;
+            --accent-light: #6b8cbc;
+            --accent-dark: #2c4d7c;
+            --success-color: #4CAF50;
+            --success-light: #2E7D32;
+            --text-color: #f0f0f0;
+            --text-light: #aaaaaa;
+            --text-lighter: #888888;
+            --border-color: #333333;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.35);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+            
+            /* Цвета настроения - по умолчанию нейтральные */
+            --mood-color: #4a6fa5;
+            --mood-glow: rgba(74, 111, 165, 0.3);
+            --mood-gradient: linear-gradient(135deg, #2c4d7c, #4a6fa5);
+        }
+
+        /* Тема "Достиг" - радость */
+        body.theme-achieved {
+            --primary-color: #0a1929;
+            --secondary-color: #152642;
+            --accent-color: #ff9800;
+            --accent-light: #ffb74d;
+            --accent-dark: #f57c00;
+            --success-color: #4CAF50;
+            --mood-color: #ff9800;
+            --mood-glow: rgba(255, 152, 0, 0.3);
+            --mood-gradient: linear-gradient(135deg, #f57c00, #ff9800);
+        }
+
+        /* Тема "Не достиг" - мотивация/грусть */
+        body.theme-not-achieved {
+            --primary-color: #111111;
+            --secondary-color: #1a1a1a;
+            --accent-color: #9c27b0;
+            --accent-light: #ba68c8;
+            --accent-dark: #7b1fa2;
+            --success-color: #4CAF50;
+            --mood-color: #9c27b0;
+            --mood-glow: rgba(156, 39, 176, 0.3);
+            --mood-gradient: linear-gradient(135deg, #7b1fa2, #9c27b0);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            position: relative;
+            min-height: 100vh;
+            transition: background-color 0.8s ease;
+        }
+
+        /* Интро экран - ПОКАЗЫВАЕТСЯ ВСЕГДА */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.8s ease, visibility 0.8s;
+            padding: 20px;
+        }
+
+        .intro-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .intro-content {
+            background-color: var(--secondary-color);
+            border-radius: var(--radius);
+            padding: 50px 40px;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            animation: introAppear 0.8s ease-out;
+        }
+
+        @keyframes introAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .intro-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--mood-gradient);
+        }
+
+        .year-display {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .intro-question {
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            color: var(--text-color);
+            line-height: 1.4;
+        }
+
+        .intro-question strong {
+            color: var(--accent-color);
+        }
+
+        .intro-progress {
+            margin: 25px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .intro-progress.hidden {
+            display: none;
+        }
+
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .progress-stat {
+            font-size: 0.9rem;
+        }
+
+        .progress-stat-value {
+            font-weight: 700;
+            color: var(--accent-color);
+            font-size: 1.2rem;
+        }
+
+        .progress-stat-label {
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+
+        .mood-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .mood-btn {
+            padding: 18px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 200px;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+
+        .mood-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+        }
+
+        .mood-btn:hover::before {
+            left: 100%;
+        }
+
+        .mood-btn-achieved {
+            background: linear-gradient(135deg, #f57c00, #ff9800);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
+        }
+
+        .mood-btn-achieved:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 152, 0, 0.4);
+        }
+
+        .mood-btn-not-achieved {
+            background: linear-gradient(135deg, #7b1fa2, #9c27b0);
+            color: white;
+            box-shadow: 0 5px 15px rgba(156, 39, 176, 0.3);
+        }
+
+        .mood-btn-not-achieved:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(156, 39, 176, 0.4);
+        }
+
+        .mood-btn-continue {
+            background: linear-gradient(135deg, #2E7D32, #4CAF50);
+            color: white;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .mood-btn-continue:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .mood-description {
+            margin-top: 25px;
+            font-size: 1rem;
+            color: var(--text-light);
+            font-style: italic;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .mood-description.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .skip-intro {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .skip-intro:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Фоновые элементы для основного экрана */
+        .background-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--mood-glow) 0%, transparent 70%);
+            opacity: 0;
+        }
+
+        /* Контейнер */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s, transform 0.8s;
+        }
+
+        .container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Хедер */
+        .header {
+            padding: 60px 0 40px;
+            text-align: center;
+        }
+
+        .main-year-display {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+
+        .inspiration {
+            font-size: 1rem;
+            color: var(--text-lighter);
+            font-style: italic;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Прогресс бар */
+        .progress-section {
+            background-color: var(--secondary-color);
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--mood-gradient);
+        }
+
+        .progress-section:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-3px);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .progress-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .progress-percent {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px var(--mood-glow);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--mood-gradient);
+            border-radius: 6px;
+            width: 0%;
+            transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .level-indicator {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background-color: var(--secondary-color);
+            border-radius: var(--radius);
+            padding: 25px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--mood-gradient);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        /* Сетка целей */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--mood-gradient);
+            border-radius: 2px;
+        }
+
+        .goals-container {
+            margin-bottom: 60px;
+        }
+
+        .category-section {
+            margin-bottom: 40px;
+        }
+
+        .category-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 4px solid var(--accent-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .category-icon {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .goal-card {
+            background-color: var(--secondary-color);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .goal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .goal-card.completed {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .goal-checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            cursor: pointer;
+        }
+
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            margin-right: 15px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .goal-checkbox:checked + .goal-checkbox-container .custom-checkbox {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+
+        .goal-checkbox:checked + .goal-checkbox-container .custom-checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .goal-text {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            flex: 1;
+            transition: var(--transition);
+        }
+
+        .goal-checkbox:checked + .goal-checkbox-container .goal-text {
+            color: var(--success-color);
+        }
+
+        /* Анимированные элементы успеха */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .celebration.active {
+            opacity: 1;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            opacity: 0;
+        }
+
+        .motivation-particle {
+            position: fixed;
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Футер */
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+        }
+
+        .motivational-text {
+            font-size: 1.1rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            font-style: italic;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Модальное окно завершения */
+        .completion-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s, visibility 0.5s;
+            padding: 20px;
+        }
+
+        .completion-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--secondary-color);
+            border-radius: var(--radius);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalFadeIn 0.6s ease-out;
+            border: 1px solid var(--border-color);
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .modal-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .modal-stat {
+            padding: 20px;
+            background-color: rgba(74, 111, 165, 0.1);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+        }
+
+        .modal-stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .close-modal-btn {
+            background: var(--mood-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: 14px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px var(--mood-glow);
+        }
+
+        /* Управление */
+        .control-panel {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            font-size: 1.2rem;
+        }
+
+        .control-btn:hover {
+            background: var(--mood-gradient);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 992px) {
+            .goals-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+            
+            .main-year-display {
+                font-size: 3.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .intro-content {
+                padding: 40px 25px;
+            }
+            
+            .year-display {
+                font-size: 4rem;
+            }
+            
+            .intro-question {
+                font-size: 1.5rem;
+            }
+            
+            .main-year-display {
+                font-size: 3rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .modal-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-panel {
+                flex-direction: row;
+                bottom: 20px;
+                right: 20px;
+            }
+            
+            .control-btn {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .mood-buttons {
+                gap: 15px;
+            }
+            
+            .mood-btn {
+                min-width: 180px;
+                padding: 16px 30px;
+            }
+            
+            .progress-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .intro-content {
+                padding: 30px 20px;
+            }
+            
+            .year-display {
+                font-size: 3.5rem;
+            }
+            
+            .intro-question {
+                font-size: 1.3rem;
+            }
+            
+            .mood-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .mood-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .progress-section {
+                padding: 20px;
+            }
+            
+            .progress-percent {
+                font-size: 1.8rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .goals-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                padding: 25px;
+            }
+            
+            .modal-title {
+                font-size: 2rem;
+            }
+            
+            .skip-intro {
+                top: 10px;
+                right: 10px;
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+        }
+
+        /* Анимации */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .delay-3 { animation-delay: 0.3s; opacity: 0; }
+        .delay-4 { animation-delay: 0.4s; opacity: 0; }
+        
+        /* Анимация пульсации */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Интро экран - ПОКАЗЫВАЕТСЯ КАЖДЫЙ РАЗ -->
+    <div class="intro-screen" id="intro-screen">
+        <div class="intro-content">
+            <button class="skip-intro" id="skip-intro">Пропустить →</button>
+            
+            <div class="year-display">2026</div>
+            <div class="intro-question" id="intro-question">
+                За прошедший год <strong>ты достиг чего-нибудь значимого</strong> 
+                или всё ещё находишься в начале своего пути?
+            </div>
+            
+            <!-- Блок прогресса (показывается только если есть сохранённые цели) -->
+            <div class="intro-progress hidden" id="intro-progress">
+                <div>🎯 У вас уже есть прогресс:</div>
+                <div class="progress-stats" id="progress-stats">
+                    <!-- Статистика будет добавлена динамически -->
+                </div>
+            </div>
+            
+            <div class="mood-buttons">
+                <button class="mood-btn mood-btn-achieved" id="btn-achieved">
+                    Да, я уже многого достиг!
+                </button>
+                <button class="mood-btn mood-btn-not-achieved" id="btn-not-achieved">
+                    Нет, пока есть куда стремиться
+                </button>
+                <!-- Кнопка "Продолжить" появится только если есть прогресс -->
+                <button class="mood-btn mood-btn-continue hidden" id="btn-continue">
+                    Продолжить с моим прогрессом
+                </button>
+            </div>
+            
+            <div class="mood-description" id="mood-description">
+                <!-- Описание будет добавляться динамически -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Анимированные элементы для фона -->
+    <div class="background-elements" id="background-elements"></div>
+    
+    <!-- Элементы празднования (для темы "Достиг") -->
+    <div class="celebration" id="celebration"></div>
+    
+    <!-- Мотивационные частицы (для темы "Не достиг") -->
+    <div id="motivation-particles"></div>
+
+    <!-- Основной контент -->
+    <div class="container" id="main-container">
+        <!-- Хедер -->
+        <header class="header fade-in">
+            <div class="main-year-display" id="main-year-display">2026</div>
+            <div class="subtitle">Путь к новым достижениям</div>
+            <div class="inspiration" id="main-inspiration">
+                <!-- Вдохновляющий текст будет меняться в зависимости от темы -->
+            </div>
+        </header>
+
+        <!-- Прогресс бар -->
+        <section class="progress-section fade-in delay-1">
+            <div class="progress-header">
+                <div class="progress-title" id="progress-title">Ваш прогресс на пути к 2026</div>
+                <div class="progress-percent" id="progress-percent">0%</div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="level-indicator">
+                <span>Начало пути</span>
+                <span>Цель достигнута</span>
+            </div>
+        </section>
+
+        <!-- Статистика -->
+        <div class="stats-grid fade-in delay-2">
+            <div class="stat-card">
+                <div class="stat-value" id="completed-count">0</div>
+                <div class="stat-label">Выполненных целей</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="days-left">365</div>
+                <div class="stat-label">Дней до 2026</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="focus-streak">0</div>
+                <div class="stat-label">Дней подряд в работе</div>
+            </div>
+        </div>
+
+        <!-- Цели -->
+        <section class="goals-container">
+            <h2 class="section-title fade-in delay-1">Мои цели на 2026</h2>
+            
+            <div id="goals-content">
+                <!-- Цели будут добавлены через JavaScript -->
+            </div>
+        </section>
+
+        <!-- Футер -->
+        <footer class="footer fade-in delay-4">
+            <div class="motivational-text" id="motivational-text">
+                <!-- Мотивационный текст будет меняться в зависимости от темы -->
+            </div>
+            <div>2026: Путь к целям • Выбор за тобой</div>
+        </footer>
+    </div>
+
+    <!-- Модальное окно завершения -->
+    <div class="completion-modal" id="completion-modal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modal-title">Поздравляем!</h2>
+            <div class="modal-subtitle" id="modal-subtitle">
+                <!-- Текст будет меняться в зависимости от темы -->
+            </div>
+            
+            <div class="modal-stats">
+                <div class="modal-stat">
+                    <div class="modal-stat-value" id="modal-completed">0</div>
+                    <div class="modal-stat-label">Выполнено целей</div>
+                </div>
+                <div class="modal-stat">
+                    <div class="modal-stat-value" id="modal-percentage">0%</div>
+                    <div class="modal-stat-label">Общий прогресс</div>
+                </div>
+            </div>
+            
+            <button class="close-modal-btn" id="close-modal-btn">Продолжить путь</button>
+        </div>
+    </div>
+
+    <!-- Панель управления -->
+    <div class="control-panel">
+        <button class="control-btn" id="reset-btn" title="Сбросить прогресс">↺</button>
+        <button class="control-btn" id="change-theme-btn" title="Сменить настроение">🎨</button>
+        <button class="control-btn" id="info-btn" title="Информация">?</button>
+    </div>
+
+    <script>
+        // Данные целей с категориями
+        const goals = [
+            { text: "Диплом Frontend-разработчика", category: "профессия", icon: "💼" },
+            { text: "Диплом по Кибербезопасности", category: "профессия", icon: "💼" },
+            { text: "Диплом по английскому (B2/C1)", category: "образование", icon: "📚" },
+            { text: "Результат SAT 1500+", category: "образование", icon: "📚" },
+            { text: "Результат IELTS 7.0+", category: "образование", icon: "📚" },
+            { text: "Накачанное тело / Спортивная форма", category: "здоровье", icon: "💪" },
+            { text: "Стать лучше во всём", category: "личностное", icon: "🌟" },
+            { text: "Улучшить телефон", category: "ресурсы", icon: "📱" },
+            { text: "Купить камеру", category: "ресурсы", icon: "📸" },
+            { text: "Порадовать близких", category: "отношения", icon: "❤️" },
+            { text: "Здоровое питание", category: "здоровье", icon: "💪" },
+            { text: "Создать профессиональное портфолио", category: "профессия", icon: "💼" },
+            { text: "Завершить 1-2 серьезных пет-проекта", category: "профессия", icon: "💼" },
+            { text: "Пройти стажировку в IT-компании", category: "профессия", icon: "💼" },
+            { text: "Изучить новый фреймворк/технологию", category: "профессия", icon: "💼" },
+            { text: "Подготовить резюме и LinkedIn", category: "профессия", icon: "💼" },
+            { text: "Сдать сертификацию по кибербезопасности", category: "образование", icon: "📚" },
+            { text: "Практика английского с носителем", category: "образование", icon: "📚" },
+            { text: "Прочитать 2-3 книги на английском", category: "образование", icon: "📚" },
+            { text: "Начать инвестировать", category: "финансы", icon: "💰" },
+            { text: "Вести бюджет", category: "финансы", icon: "💰" },
+            { text: "Выработать режим дня", category: "дисциплина", icon: "⏰" },
+            { text: "Бросить плохую привычку", category: "дисциплина", icon: "⏰" },
+            { text: "Завести полезную привычку", category: "дисциплина", icon: "⏰" },
+            { text: "Научиться новому хобби", category: "развитие", icon: "🎨" },
+            { text: "Волонтерство / помощь другим", category: "развитие", icon: "🎨" },
+            { text: "Воссоздать нового себя", category: "трансформация", icon: "🦋" }
+        ];
+
+        // Тексты для разных настроений
+        const moodTexts = {
+            achieved: {
+                title: "2026: Год триумфа!",
+                description: "Вы уже многого достигли! Теперь пора закрепить успех и поставить новые вершины для покорения.",
+                inspiration: "«Победа — это не конец, а начало нового пути к ещё большим высотам»",
+                motivational: "Ваши достижения — это фундамент для будущих побед",
+                modalTitle: "Великолепно!",
+                modalSubtitle: "Вы уже на правильном пути! Продолжайте в том же духе, и к 2026 году вы достигнете невероятных высот."
+            },
+            notAchieved: {
+                title: "2026: Год перемен!",
+                description: "Каждый великий путь начинается с первого шага. Сейчас самое время начать менять свою жизнь к лучшему.",
+                inspiration: "«Лучшее время посадить дерево было 20 лет назад. Следующее лучшее время — сейчас»",
+                motivational: "Сегодняшние усилия — завтрашние достижения",
+                modalTitle: "Время действовать!",
+                modalSubtitle: "У вас есть все шансы изменить свою жизнь к 2026 году. Начните сегодня, и вы удивитесь, как далеко сможете продвинуться."
+            }
+        };
+
+        // Мотивационные фразы для темы "Не достиг"
+        const motivationalPhrases = [
+            "Маленькие шаги каждый день приводят к большим результатам",
+            "Ваше будущее создается тем, что вы делаете сегодня",
+            "Дисциплина — это мост между целями и их достижением",
+            "Самый лучший проект, над которым вы можете работать — это вы сами",
+            "Не откладывайте на завтра то, что приблизит вас к цели сегодня",
+            "Путь в тысячу миль начинается с одного шага",
+            "Успех — это сумма небольших усилий, повторяющихся изо дня в день"
+        ];
+
+        // DOM элементы
+        const elements = {
+            introScreen: document.getElementById('intro-screen'),
+            skipIntro: document.getElementById('skip-intro'),
+            introQuestion: document.getElementById('intro-question'),
+            introProgress: document.getElementById('intro-progress'),
+            progressStats: document.getElementById('progress-stats'),
+            btnAchieved: document.getElementById('btn-achieved'),
+            btnNotAchieved: document.getElementById('btn-not-achieved'),
+            btnContinue: document.getElementById('btn-continue'),
+            moodDescription: document.getElementById('mood-description'),
+            backgroundElements: document.getElementById('background-elements'),
+            celebration: document.getElementById('celebration'),
+            motivationParticles: document.getElementById('motivation-particles'),
+            mainContainer: document.getElementById('main-container'),
+            mainYearDisplay: document.getElementById('main-year-display'),
+            mainInspiration: document.getElementById('main-inspiration'),
+            progressTitle: document.getElementById('progress-title'),
+            progressPercent: document.getElementById('progress-percent'),
+            progressBar: document.getElementById('progress-bar'),
+            completedCount: document.getElementById('completed-count'),
+            daysLeft: document.getElementById('days-left'),
+            focusStreak: document.getElementById('focus-streak'),
+            goalsContent: document.getElementById('goals-content'),
+            completionModal: document.getElementById('completion-modal'),
+            closeModalBtn: document.getElementById('close-modal-btn'),
+            modalTitle: document.getElementById('modal-title'),
+            modalSubtitle: document.getElementById('modal-subtitle'),
+            modalCompleted: document.getElementById('modal-completed'),
+            modalPercentage: document.getElementById('modal-percentage'),
+            resetBtn: document.getElementById('reset-btn'),
+            changeThemeBtn: document.getElementById('change-theme-btn'),
+            infoBtn: document.getElementById('info-btn'),
+            motivationalText: document.getElementById('motivational-text')
+        };
+
+        // Состояние приложения
+        const state = {
+            // НЕ сохраняем выбранное настроение в localStorage
+            // mood: null, // Будет устанавливаться каждый раз при выборе
+            completedGoals: JSON.parse(localStorage.getItem('2026-goals-completed')) || [],
+            totalGoals: goals.length,
+            lastVisit: localStorage.getItem('2026-last-visit'),
+            focusStreak: parseInt(localStorage.getItem('2026-focus-streak')) || 0
+        };
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            // ВСЕГДА показываем интро экран
+            initIntroScreen();
+            
+            // Обновляем вопрос в зависимости от прогресса
+            updateIntroQuestion();
+            
+            // Показываем информацию о прогрессе, если он есть
+            showProgressIfExists();
+            
+            // Запускаем проверку ежедневного посещения
+            checkDailyVisit();
+        });
+
+        // Инициализация интро экрана
+        function initIntroScreen() {
+            // Обработчики для кнопок настроения
+            elements.btnAchieved.addEventListener('click', () => {
+                selectMood('achieved');
+            });
+            
+            elements.btnNotAchieved.addEventListener('click', () => {
+                selectMood('notAchieved');
+            });
+            
+            // Кнопка "Продолжить с моим прогрессом"
+            elements.btnContinue.addEventListener('click', () => {
+                continueWithRandomMood();
+            });
+            
+            // Кнопка "Пропустить"
+            elements.skipIntro.addEventListener('click', () => {
+                skipIntroWithRandomMood();
+            });
+            
+            // Показать описание при наведении на кнопки
+            elements.btnAchieved.addEventListener('mouseenter', () => {
+                showMoodDescription('achieved');
+            });
+            
+            elements.btnNotAchieved.addEventListener('mouseenter', () => {
+                showMoodDescription('notAchieved');
+            });
+            
+            elements.btnContinue.addEventListener('mouseenter', () => {
+                showMoodDescription('continue');
+            });
+            
+            // Скрыть описание при уходе мыши
+            elements.btnAchieved.addEventListener('mouseleave', () => {
+                hideMoodDescription();
+            });
+            
+            elements.btnNotAchieved.addEventListener('mouseleave', () => {
+                hideMoodDescription();
+            });
+            
+            elements.btnContinue.addEventListener('mouseleave', () => {
+                hideMoodDescription();
+            });
+        }
+
+        // Обновить вопрос на интро в зависимости от прогресса
+        function updateIntroQuestion() {
+            const completedCount = state.completedGoals.length;
+            
+            if (completedCount === 0) {
+                elements.introQuestion.innerHTML = "За прошедший год <strong>ты достиг чего-нибудь значимого</strong> или всё ещё находишься в начале своего пути?";
+            } else if (completedCount <= 5) {
+                elements.introQuestion.innerHTML = `У тебя уже ${completedCount} целей! <strong>Чувствуешь прогресс</strong> или нужно больше мотивации?`;
+            } else if (completedCount <= 10) {
+                elements.introQuestion.innerHTML = `Ого, ${completedCount} целей выполнено! <strong>Доволен результатом</strong> или хочешь большего?`;
+            } else {
+                elements.introQuestion.innerHTML = `Потрясающе! ${completedCount} целей достигнуто! <strong>Готов к новым вершинам</strong> или хочешь отдохнуть?`;
+            }
+        }
+
+        // Показать информацию о прогрессе, если он есть
+        function showProgressIfExists() {
+            if (state.completedGoals.length > 0) {
+                elements.introProgress.classList.remove('hidden');
+                elements.btnContinue.classList.remove('hidden');
+                
+                const completedCount = state.completedGoals.length;
+                const progressPercentage = Math.round((completedCount / state.totalGoals) * 100);
+                
+                elements.progressStats.innerHTML = `
+                    <div class="progress-stat">
+                        <div class="progress-stat-value">${completedCount}</div>
+                        <div class="progress-stat-label">Выполнено целей</div>
+                    </div>
+                    <div class="progress-stat">
+                        <div class="progress-stat-value">${progressPercentage}%</div>
+                        <div class="progress-stat-label">Общий прогресс</div>
+                    </div>
+                    <div class="progress-stat">
+                        <div class="progress-stat-value">${state.focusStreak}</div>
+                        <div class="progress-stat-label">Дней подряд</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Показать описание настроения
+        function showMoodDescription(type) {
+            const texts = {
+                achieved: "Яркая оранжевая тема для тех, кто уже на пути к успеху и хочет праздновать свои достижения",
+                notAchieved: "Фиолетовая тема для тех, кто готов начать свой путь к изменениям и ищет мотивацию",
+                continue: "Продолжить работу с текущим прогрессом. Настроение будет выбрано случайно"
+            };
+            
+            if (texts[type]) {
+                elements.moodDescription.textContent = texts[type];
+                elements.moodDescription.classList.add('active');
+            }
+        }
+
+        // Скрыть описание настроения
+        function hideMoodDescription() {
+            elements.moodDescription.classList.remove('active');
+        }
+
+        // Выбор настроения
+        function selectMood(mood) {
+            // НЕ сохраняем в localStorage, чтобы спрашивать каждый раз
+            // localStorage.setItem('2026-mood', mood); // УДАЛЕНО
+            
+            // Применяем выбранное настроение
+            applyMood(mood);
+            
+            // Скрываем интро с анимацией
+            hideIntro();
+            
+            // Создаем анимированный фон
+            createBackgroundParticles();
+        }
+
+        // Продолжить с текущим прогрессом (случайное настроение)
+        function continueWithRandomMood() {
+            const moods = ['achieved', 'notAchieved'];
+            const randomMood = moods[Math.floor(Math.random() * moods.length)];
+            
+            applyMood(randomMood);
+            hideIntro();
+            createBackgroundParticles();
+        }
+
+        // Пропустить интро (случайное настроение)
+        function skipIntroWithRandomMood() {
+            const moods = ['achieved', 'notAchieved'];
+            const randomMood = moods[Math.floor(Math.random() * moods.length)];
+            
+            applyMood(randomMood);
+            hideIntro();
+            createBackgroundParticles();
+        }
+
+        // Применить выбранное настроение
+        function applyMood(mood) {
+            // Удаляем предыдущие классы тем
+            document.body.classList.remove('theme-achieved', 'theme-not-achieved');
+            // Применяем новую тему
+            document.body.classList.add(`theme-${mood}`);
+            
+            // Сохраняем текущее настроение только в sessionStorage (на одну сессию)
+            sessionStorage.setItem('current-mood', mood);
+            
+            // Обновляем тексты в соответствии с настроением
+            const texts = moodTexts[mood];
+            
+            if (texts) {
+                elements.mainYearDisplay.textContent = texts.title;
+                elements.mainInspiration.textContent = texts.inspiration;
+                elements.motivationalText.textContent = texts.motivational;
+                elements.progressTitle.textContent = mood === 'achieved' 
+                    ? "Ваши текущие достижения" 
+                    : "Ваш прогресс на пути к 2026";
+            }
+            
+            // Инициализируем основное приложение
+            initApp();
+            
+            // Запускаем соответствующие анимации
+            if (mood === 'achieved') {
+                startCelebration();
+            } else {
+                startMotivationParticles();
+            }
+        }
+
+        // Скрыть интро
+        function hideIntro() {
+            elements.introScreen.classList.add('hidden');
+            
+            // Показываем основной контент
+            setTimeout(() => {
+                elements.mainContainer.classList.add('visible');
+            }, 500);
+        }
+
+        // Создать фоновые частицы
+        function createBackgroundParticles() {
+            // Очищаем существующие частицы
+            elements.backgroundElements.innerHTML = '';
+            
+            // Создаем 15 фоновых частиц
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'bg-particle';
+                
+                // Случайный размер и позиция
+                const size = Math.random() * 200 + 50;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${x}%`;
+                particle.style.top = `${y}%`;
+                
+                // Анимация появления
+                setTimeout(() => {
+                    particle.style.opacity = '0.15';
+                    particle.style.transition = 'opacity 1.5s ease';
+                }, i * 100);
+                
+                elements.backgroundElements.appendChild(particle);
+            }
+        }
+
+        // Запустить праздничные анимации (для темы "Достиг")
+        function startCelebration() {
+            // Создать конфетти
+            for (let i = 0; i < 100; i++) {
+                createConfetti();
+            }
+            
+            // Активировать контейнер празднования
+            elements.celebration.classList.add('active');
+            
+            // Периодически добавлять новое конфетти
+            setInterval(() => {
+                if (Math.random() > 0.7) {
+                    createConfetti();
+                }
+            }, 1000);
+        }
+
+        // Создать один элемент конфетти
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            
+            // Случайный цвет
+            const colors = ['#ff9800', '#ff5722', '#ffeb3b', '#4caf50', '#2196f3', '#9c27b0'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Случайная позиция и размер
+            const left = Math.random() * 100;
+            const size = Math.random() * 10 + 5;
+            const rotation = Math.random() * 360;
+            
+            confetti.style.backgroundColor = color;
+            confetti.style.width = `${size}px`;
+            confetti.style.height = `${size}px`;
+            confetti.style.left = `${left}%`;
+            confetti.style.transform = `rotate(${rotation}deg)`;
+            
+            // Анимация падения
+            const animationDuration = Math.random() * 3 + 2;
+            const animationDelay = Math.random() * 2;
+            
+            confetti.style.animation = `
+                fall ${animationDuration}s ease-in ${animationDelay}s forwards,
+                fadeOut ${animationDuration}s ease-in ${animationDelay}s forwards
+            `;
+            
+            // Создать ключевые кадры для анимации
+            if (!document.getElementById('confetti-animations')) {
+                const style = document.createElement('style');
+                style.id = 'confetti-animations';
+                style.textContent = `
+                    @keyframes fall {
+                        0% { top: -20px; opacity: 1; }
+                        100% { top: 100vh; opacity: 0; }
+                    }
+                    @keyframes fadeOut {
+                        0% { opacity: 1; }
+                        100% { opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            elements.celebration.appendChild(confetti);
+            
+            // Удалить элемент после анимации
+            setTimeout(() => {
+                if (confetti.parentNode) {
+                    confetti.remove();
+                }
+            }, (animationDuration + animationDelay) * 1000);
+        }
+
+        // Запустить мотивационные частицы (для темы "Не достиг")
+        function startMotivationParticles() {
+            // Создать начальные частицы
+            for (let i = 0; i < 8; i++) {
+                createMotivationParticle();
+            }
+            
+            // Периодически добавлять новые частицы
+            setInterval(() => {
+                if (Math.random() > 0.8) {
+                    createMotivationParticle();
+                }
+            }, 2000);
+        }
+
+        // Создать одну мотивационную частицу
+        function createMotivationParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'motivation-particle';
+            
+            // Случайный символ мотивации
+            const symbols = ['🚀', '💪', '🌟', '🔥', '⚡', '🎯', '📈', '🏆'];
+            const symbol = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            particle.textContent = symbol;
+            
+            // Случайная позиция
+            const left = Math.random() * 100;
+            particle.style.left = `${left}%`;
+            particle.style.top = `-50px`;
+            
+            // Случайная анимация
+            const duration = Math.random() * 5 + 5;
+            const delay = Math.random() * 2;
+            
+            particle.style.animation = `
+                floatUp ${duration}s ease-in ${delay}s forwards,
+                fadeInOut ${duration}s ease-in ${delay}s forwards
+            `;
+            
+            // Создать ключевые кадры для анимации
+            if (!document.getElementById('motivation-animations')) {
+                const style = document.createElement('style');
+                style.id = 'motivation-animations';
+                style.textContent = `
+                    @keyframes floatUp {
+                        0% { top: 100vh; transform: translateX(0) rotate(0deg); }
+                        25% { transform: translateX(${Math.random() * 100 - 50}px) rotate(90deg); }
+                        50% { transform: translateX(${Math.random() * 100 - 50}px) rotate(180deg); }
+                        75% { transform: translateX(${Math.random() * 100 - 50}px) rotate(270deg); }
+                        100% { top: -50px; transform: translateX(0) rotate(360deg); }
+                    }
+                    @keyframes fadeInOut {
+                        0%, 100% { opacity: 0; }
+                        10%, 90% { opacity: 1; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            document.body.appendChild(particle);
+            
+            // Удалить элемент после анимации
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.remove();
+                }
+            }, (duration + delay) * 1000);
+        }
+
+        // Инициализация основного приложения
+        function initApp() {
+            // Загружаем цели
+            renderGoals();
+            
+            // Обновляем статистику
+            updateStats();
+            
+            // Инициализируем кнопки управления
+            initControlButtons();
+            
+            // Показываем прогресс анимацией
+            setTimeout(() => {
+                updateProgressBar();
+            }, 500);
+            
+            // Проверяем, нужно ли показать модальное окно
+            checkForCompletionModal();
+        }
+
+        // Рендер целей по категориям
+        function renderGoals() {
+            // Очищаем контейнер целей
+            elements.goalsContent.innerHTML = '';
+            
+            // Группировка целей по категориям
+            const goalsByCategory = {};
+            
+            goals.forEach((goal, index) => {
+                if (!goalsByCategory[goal.category]) {
+                    goalsByCategory[goal.category] = [];
+                }
+                goalsByCategory[goal.category].push({ ...goal, index });
+            });
+            
+            // Рендер каждой категории
+            for (const [category, categoryGoals] of Object.entries(goalsByCategory)) {
+                const categorySection = document.createElement('div');
+                categorySection.className = 'category-section fade-in delay-2';
+                
+                // Заголовок категории
+                const categoryTitle = document.createElement('h3');
+                categoryTitle.className = 'category-title';
+                
+                // Находим иконку для категории (берем первую иконку из целей этой категории)
+                const categoryIcon = categoryGoals[0].icon;
+                categoryTitle.innerHTML = `<span class="category-icon">${categoryIcon}</span> ${category.charAt(0).toUpperCase() + category.slice(1)}`;
+                
+                categorySection.appendChild(categoryTitle);
+                
+                // Сетка целей
+                const goalsGrid = document.createElement('div');
+                goalsGrid.className = 'goals-grid';
+                
+                // Карточки целей
+                categoryGoals.forEach(({ text, index, icon }) => {
+                    const isCompleted = state.completedGoals.includes(index);
+                    
+                    const goalCard = document.createElement('div');
+                    goalCard.className = `goal-card ${isCompleted ? 'completed' : ''}`;
+                    
+                    goalCard.innerHTML = `
+                        <input type="checkbox" class="goal-checkbox" id="goal-${index}" 
+                               ${isCompleted ? 'checked' : ''} style="display: none;">
+                        <label for="goal-${index}" class="goal-checkbox-container">
+                            <span class="custom-checkbox"></span>
+                            <span class="goal-text">${text}</span>
+                        </label>
+                    `;
+                    
+                    goalsGrid.appendChild(goalCard);
+                    
+                    // Обработчик клика
+                    const checkbox = goalCard.querySelector('.goal-checkbox');
+                    checkbox.addEventListener('change', (e) => {
+                        toggleGoal(index, e.target.checked);
+                        createCheckEffect(goalCard, e.target.checked);
+                    });
+                    
+                    // Клик по всей карточке
+                    goalCard.addEventListener('click', (e) => {
+                        if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'LABEL') {
+                            checkbox.checked = !checkbox.checked;
+                            toggleGoal(index, checkbox.checked);
+                            createCheckEffect(goalCard, checkbox.checked);
+                        }
+                    });
+                });
+                
+                categorySection.appendChild(goalsGrid);
+                elements.goalsContent.appendChild(categorySection);
+            }
+        }
+
+        // Переключение статуса цели
+        function toggleGoal(index, checked) {
+            if (checked && !state.completedGoals.includes(index)) {
+                state.completedGoals.push(index);
+                // Увеличиваем серию фокуса
+                state.focusStreak++;
+                localStorage.setItem('2026-focus-streak', state.focusStreak);
+                
+                // Показываем модальное окно при достижении 25%, 50%, 75% или 100%
+                const completedCount = state.completedGoals.length;
+                const percentage = Math.round((completedCount / state.totalGoals) * 100);
+                
+                if (percentage === 25 || percentage === 50 || percentage === 75 || percentage === 100) {
+                    showCompletionModal(percentage);
+                }
+                
+                // Если тема "Достиг", добавляем праздничный эффект
+                if (sessionStorage.getItem('current-mood') === 'achieved') {
+                    createCelebrationEffect();
+                }
+            } else if (!checked) {
+                state.completedGoals = state.completedGoals.filter(i => i !== index);
+            }
+            
+            localStorage.setItem('2026-goals-completed', JSON.stringify(state.completedGoals));
+            updateProgressBar();
+            updateStats();
+        }
+
+        // Эффект при отметке цели
+        function createCheckEffect(element, checked) {
+            element.classList.toggle('completed', checked);
+            
+            // Добавляем анимацию пульсации
+            element.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                element.style.transform = 'translateY(-5px)';
+            }, 300);
+            
+            // Обновляем мотивационный текст
+            updateMotivationalText();
+        }
+
+        // Праздничный эффект для темы "Достиг"
+        function createCelebrationEffect() {
+            if (sessionStorage.getItem('current-mood') !== 'achieved') return;
+            
+            // Создаем несколько вспышек конфетти
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    createConfetti();
+                }, i * 50);
+            }
+        }
+
+        // Обновить мотивационный текст
+        function updateMotivationalText() {
+            const completedCount = state.completedGoals.length;
+            const percentage = Math.round((completedCount / state.totalGoals) * 100);
+            const currentMood = sessionStorage.getItem('current-mood');
+            
+            if (currentMood === 'achieved') {
+                if (percentage < 25) {
+                    elements.motivationalText.textContent = "Отличное начало! Продолжайте в том же духе!";
+                } else if (percentage < 50) {
+                    elements.motivationalText.textContent = "Вы на верном пути! Уже четверть пути пройдено!";
+                } else if (percentage < 75) {
+                    elements.motivationalText.textContent = "Половина пути позади! Вы молодец!";
+                } else if (percentage < 100) {
+                    elements.motivationalText.textContent = "Осталось совсем немного! Финишная прямая!";
+                } else {
+                    elements.motivationalText.textContent = "Великолепно! Все цели достигнуты!";
+                }
+            } else {
+                // Для темы "Не достиг" используем случайные мотивационные фразы
+                const randomIndex = Math.floor(Math.random() * motivationalPhrases.length);
+                elements.motivationalText.textContent = motivationalPhrases[randomIndex];
+            }
+        }
+
+        // Обновление прогресс-бара
+        function updateProgressBar() {
+            const completedCount = state.completedGoals.length;
+            const progress = Math.round((completedCount / state.totalGoals) * 100);
+            
+            elements.progressBar.style.width = `${progress}%`;
+            elements.progressPercent.textContent = `${progress}%`;
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            const completedCount = state.completedGoals.length;
+            elements.completedCount.textContent = completedCount;
+            
+            // Дни до 2026
+            const targetDate = new Date('2026-01-01');
+            const today = new Date();
+            const daysLeft = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+            elements.daysLeft.textContent = daysLeft > 0 ? daysLeft : 0;
+            
+            // Серия фокуса
+            elements.focusStreak.textContent = state.focusStreak;
+        }
+
+        // Проверка ежедневного посещения
+        function checkDailyVisit() {
+            const today = new Date().toDateString();
+            
+            if (state.lastVisit !== today) {
+                // Если последнее посещение было не сегодня
+                if (state.lastVisit) {
+                    const lastVisitDate = new Date(state.lastVisit);
+                    const todayDate = new Date(today);
+                    const diffDays = Math.floor((todayDate - lastVisitDate) / (1000 * 60 * 60 * 24));
+                    
+                    // Сбросить серию, если пропустили день
+                    if (diffDays > 1) {
+                        state.focusStreak = 0;
+                        localStorage.setItem('2026-focus-streak', 0);
+                    }
+                }
+                
+                // Обновить дату последнего посещения
+                localStorage.setItem('2026-last-visit', today);
+            }
+        }
+
+        // Показать модальное окно завершения
+        function showCompletionModal(percentage) {
+            const completedCount = state.completedGoals.length;
+            const currentMood = sessionStorage.getItem('current-mood');
+            const texts = moodTexts[currentMood];
+            
+            elements.modalCompleted.textContent = `${completedCount}/${state.totalGoals}`;
+            elements.modalPercentage.textContent = `${percentage}%`;
+            
+            // Обновить заголовок в зависимости от процента
+            if (percentage === 100) {
+                elements.modalTitle.textContent = currentMood === 'achieved' 
+                    ? "Абсолютная победа!" 
+                    : "Невероятный прорыв!";
+                elements.modalSubtitle.textContent = currentMood === 'achieved'
+                    ? "Вы достигли всех целей! Это потрясающее достижение. Пора ставить новые вершины!"
+                    : "Вы завершили все цели! Отличная работа! Теперь вы стали тем, кем хотели быть.";
+            } else if (percentage === 75) {
+                elements.modalTitle.textContent = "На финишной прямой!";
+                elements.modalSubtitle.textContent = "Осталось совсем немного! Вы почти у цели.";
+            } else if (percentage === 50) {
+                elements.modalTitle.textContent = "Полпути пройдено!";
+                elements.modalSubtitle.textContent = "Отличный результат! Вы на полпути к своим целям.";
+            } else if (percentage === 25) {
+                elements.modalTitle.textContent = "Хорошее начало!";
+                elements.modalSubtitle.textContent = "Первая четверть пути пройдена! Продолжайте в том же духе.";
+            }
+            
+            elements.completionModal.classList.add('active');
+        }
+
+        // Инициализация кнопок управления
+        function initControlButtons() {
+            // Кнопка закрытия модального окна
+            elements.closeModalBtn.addEventListener('click', () => {
+                elements.completionModal.classList.remove('active');
+            });
+            
+            // Кнопка сброса прогресса
+            elements.resetBtn.addEventListener('click', () => {
+                if (confirm("Вы уверены, что хотите сбросить весь прогресс? Это действие нельзя отменить.")) {
+                    state.completedGoals = [];
+                    localStorage.removeItem('2026-goals-completed');
+                    localStorage.removeItem('2026-focus-streak');
+                    state.focusStreak = 0;
+                    
+                    // Перезагружаем страницу
+                    location.reload();
+                }
+            });
+            
+            // Кнопка смены темы (возврат к выбору настроения)
+            elements.changeThemeBtn.addEventListener('click', () => {
+                // Скрываем основной контент
+                elements.mainContainer.classList.remove('visible');
+                
+                // Очищаем текущую тему
+                document.body.classList.remove('theme-achieved', 'theme-not-achieved');
+                sessionStorage.removeItem('current-mood');
+                
+                // Показываем интро экран
+                elements.introScreen.classList.remove('hidden');
+                
+                // Обновляем вопрос
+                updateIntroQuestion();
+                showProgressIfExists();
+            });
+            
+            // Кнопка информации
+            elements.infoBtn.addEventListener('click', () => {
+                alert("2026: Путь к целям\n\nЭтот инструмент поможет вам отслеживать прогресс в достижении целей на 2026 год.\n\n📊 Каждый раз при входе вы выбираете настроение\n✅ Отмечайте выполненные задачи\n📈 Следите за своим прогрессом\n\nВаши цели сохраняются локально в браузере.");
+            });
+            
+            // Закрыть модальное окно при клике вне его
+            elements.completionModal.addEventListener('click', (e) => {
+                if (e.target === elements.completionModal) {
+                    elements.completionModal.classList.remove('active');
+                }
+            });
+        }
+
+        // Проверить, нужно ли показать модальное окно при загрузке
+        function checkForCompletionModal() {
+            const completedCount = state.completedGoals.length;
+            const progress = Math.round((completedCount / state.totalGoals) * 100);
+            
+            // Показываем модальное окно, если прогресс 100% и пользователь еще не видел поздравление
+            if (progress === 100 && localStorage.getItem('2026-seen-congrats') !== 'true') {
+                showCompletionModal(100);
+                localStorage.setItem('2026-seen-congrats', 'true');
+            }
+        }
+    </script>
+</body>
+</html>
